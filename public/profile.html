@@ -1,0 +1,418 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ Khách Hàng | GEAR ZONE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f7f7f5; }
+    </style>
+</head>
+<body class="text-zinc-900">
+    <header class="sticky top-0 z-50 bg-white/85 backdrop-blur border-b border-zinc-100">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+            <a href="index.html" class="text-2xl font-black tracking-tighter italic uppercase no-underline text-black">GEARZONE</a>
+            <div class="flex items-center gap-3">
+                <a id="profile-admin-link" href="admin.html" class="hidden px-5 py-2.5 rounded-full bg-orange-500 text-white font-bold text-sm no-underline hover:scale-105 transition">Admin</a>
+                <a href="cart.html" class="px-5 py-2.5 rounded-full border border-zinc-200 bg-white font-bold text-sm text-black no-underline hover:scale-105 transition">Giỏ hàng</a>
+                <a href="index.html" class="px-5 py-2.5 rounded-full border border-zinc-200 bg-white font-bold text-sm text-black no-underline hover:scale-105 transition">Về trang chủ</a>
+                <button onclick="logout()" class="px-5 py-2.5 rounded-full bg-black text-white font-bold text-sm hover:bg-orange-500 transition">Đăng xuất</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-12 space-y-8">
+        <section class="grid lg:grid-cols-[0.8fr_1.2fr] gap-8 items-end">
+            <div>
+                <p class="text-xs font-black uppercase tracking-[0.32em] text-orange-500 mb-3">Profile</p>
+                <h1 class="text-5xl md:text-6xl font-black italic uppercase tracking-tighter leading-[0.95] mb-5">
+                    Hồ sơ khách hàng
+                </h1>
+                <p class="text-lg text-zinc-500">
+                    Theo dõi thông tin cá nhân, cập nhật hồ sơ, đổi mật khẩu và xem lại lịch sử đặt hàng của bạn tại GEAR ZONE.
+                </p>
+            </div>
+            <div class="bg-white rounded-[32px] p-6 border border-zinc-100 shadow-sm">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Tài khoản hiện tại</p>
+                <p id="profile-name" class="text-2xl font-black">Đang tải...</p>
+                <p id="profile-email" class="text-zinc-500 mt-1"></p>
+            </div>
+        </section>
+
+        <section class="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="bg-white rounded-[30px] p-6 border border-zinc-100 shadow-sm">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Vai trò</p>
+                <p id="profile-role" class="text-2xl font-black">Customer</p>
+            </div>
+            <div class="bg-white rounded-[30px] p-6 border border-zinc-100 shadow-sm">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Trạng thái</p>
+                <p id="profile-status" class="text-2xl font-black">Hoạt động</p>
+            </div>
+            <div class="bg-white rounded-[30px] p-6 border border-zinc-100 shadow-sm">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Tổng đơn hàng</p>
+                <p id="profile-order-count" class="text-2xl font-black">0</p>
+            </div>
+            <div class="bg-white rounded-[30px] p-6 border border-zinc-100 shadow-sm">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Đã chi tiêu</p>
+                <p id="profile-total-spent" class="text-2xl font-black">0đ</p>
+            </div>
+        </section>
+
+        <section class="grid xl:grid-cols-[0.95fr_1.05fr] gap-8">
+            <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+                <div class="mb-6">
+                    <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Thông tin cá nhân</p>
+                    <h2 class="text-3xl font-black tracking-tighter">Cập nhật hồ sơ</h2>
+                </div>
+
+                <div id="profile-message" class="hidden mb-5 rounded-[22px] px-4 py-3 text-sm font-medium"></div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="profile-fullname" class="block text-sm font-bold mb-2">Họ và tên</label>
+                        <input id="profile-fullname" type="text" class="w-full border border-zinc-200 rounded-2xl px-4 py-3 outline-none focus:border-orange-500" placeholder="Nhập họ và tên">
+                    </div>
+                    <div>
+                        <label for="profile-email-input" class="block text-sm font-bold mb-2">Email đăng nhập</label>
+                        <input id="profile-email-input" type="email" readonly class="w-full border border-zinc-200 rounded-2xl px-4 py-3 bg-zinc-100 text-zinc-500 cursor-not-allowed outline-none" placeholder="Email đăng nhập">
+                        <p class="mt-2 text-sm text-zinc-500">Email đăng nhập được khóa cố định để bảo vệ tài khoản của bạn.</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4 pt-2">
+                        <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4">
+                            <p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Ngày tham gia</p>
+                            <p id="profile-created-at" class="font-bold">-</p>
+                        </div>
+                        <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4">
+                            <p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Loại tài khoản</p>
+                            <p id="profile-account-type" class="font-bold">Khách hàng</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="profile-save-btn" onclick="saveProfile()" class="mt-6 px-6 py-3 rounded-full bg-black text-white font-bold hover:bg-orange-500 transition">
+                    Lưu thay đổi
+                </button>
+            </section>
+
+            <div class="space-y-8">
+                <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+                    <div class="mb-6">
+                        <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Bảo mật</p>
+                        <h2 class="text-3xl font-black tracking-tighter">Đổi mật khẩu</h2>
+                    </div>
+
+                    <div id="password-message" class="hidden mb-5 rounded-[22px] px-4 py-3 text-sm font-medium"></div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="current-password" class="block text-sm font-bold mb-2">Mật khẩu hiện tại</label>
+                            <input id="current-password" type="password" class="w-full border border-zinc-200 rounded-2xl px-4 py-3 outline-none focus:border-orange-500" placeholder="Nhập mật khẩu hiện tại">
+                        </div>
+                        <div>
+                            <label for="new-password" class="block text-sm font-bold mb-2">Mật khẩu mới</label>
+                            <input id="new-password" type="password" class="w-full border border-zinc-200 rounded-2xl px-4 py-3 outline-none focus:border-orange-500" placeholder="Tối thiểu 6 ký tự">
+                        </div>
+                        <div>
+                            <label for="confirm-password" class="block text-sm font-bold mb-2">Xác nhận mật khẩu mới</label>
+                            <input id="confirm-password" type="password" class="w-full border border-zinc-200 rounded-2xl px-4 py-3 outline-none focus:border-orange-500" placeholder="Nhập lại mật khẩu mới">
+                        </div>
+                    </div>
+
+                    <button id="change-password-btn" onclick="changePassword()" class="mt-6 px-6 py-3 rounded-full bg-black text-white font-bold hover:bg-orange-500 transition">
+                        Cập nhật mật khẩu
+                    </button>
+                </section>
+
+                <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+                    <div class="mb-6">
+                        <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Tổng quan</p>
+                        <h2 class="text-3xl font-black tracking-tighter">Tình trạng tài khoản</h2>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4">
+                            <p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Tên hiển thị</p>
+                            <p id="profile-summary-name" class="text-xl font-black">-</p>
+                        </div>
+                        <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4">
+                            <p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Email đăng nhập</p>
+                            <p id="profile-summary-email" class="font-bold break-all">-</p>
+                        </div>
+                        <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4">
+                            <p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Trạng thái</p>
+                            <p id="profile-summary-status" class="font-bold">-</p>
+                        </div>
+                        <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4">
+                            <p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Vai trò</p>
+                            <p id="profile-summary-role" class="font-bold">-</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Đơn hàng</p>
+                    <h2 class="text-3xl font-black tracking-tighter">Lịch sử mua hàng</h2>
+                </div>
+                <input id="profile-order-search" type="text" placeholder="Tìm theo mã đơn, trạng thái hoặc mã thanh toán..." class="w-full md:max-w-sm border border-zinc-200 rounded-full px-5 py-3 outline-none focus:border-orange-500">
+            </div>
+            <div class="overflow-auto">
+                <table class="w-full text-sm min-w-[980px]">
+                    <thead>
+                        <tr class="text-left text-zinc-400 uppercase text-[11px]">
+                            <th class="pb-4">Mã đơn</th>
+                            <th class="pb-4">Ngày đặt</th>
+                            <th class="pb-4">Tổng tiền</th>
+                            <th class="pb-4">Trạng thái đơn</th>
+                            <th class="pb-4">Thanh toán</th>
+                            <th class="pb-4">Mã CK</th>
+                            <th class="pb-4">Địa chỉ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profile-orders-table"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+    let user = JSON.parse(localStorage.getItem('user'));
+    let profileOrders = [];
+
+    if (!user || !user.email) {
+        alert('Vui lòng đăng nhập để xem hồ sơ.');
+        window.location.href = 'login.html';
+    }
+
+    if (user && user.role === 'admin') {
+        document.getElementById('profile-admin-link').classList.remove('hidden');
+    }
+
+    function logout() {
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('vi-VN').format(Number(value || 0)) + 'đ';
+    }
+
+    function normalizeText(text) {
+        return String(text || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function formatDate(value) {
+        if (!value) return '-';
+        return new Date(value).toLocaleString('vi-VN');
+    }
+
+    function getUserPaymentStatus(status) {
+        if (status === 'Đã chuyển khoản' || status === 'Đã thanh toán' || status === 'Da chuyen khoan' || status === 'Da thanh toan') {
+            return 'Đã thanh toán';
+        }
+        if (status === 'Chờ xác nhận chuyển khoản' || status === 'Cho xac nhan chuyen khoan') {
+            return 'Chờ thanh toán';
+        }
+        return status || '';
+    }
+
+    function setMessage(elementId, message, type = 'success') {
+        const box = document.getElementById(elementId);
+        box.className = 'mb-5 rounded-[22px] px-4 py-3 text-sm font-medium';
+        box.classList.add(type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700');
+        box.textContent = message;
+        box.classList.remove('hidden');
+    }
+
+    function clearMessage(elementId) {
+        document.getElementById(elementId).classList.add('hidden');
+    }
+
+    function fillProfile(profile) {
+        const activeText = profile.Status === true || profile.Status === 1 ? 'Hoạt động' : 'Khóa';
+        document.getElementById('profile-name').textContent = profile.FullName || user.name || 'Khách hàng';
+        document.getElementById('profile-email').textContent = profile.Email || user.email;
+        document.getElementById('profile-role').textContent = profile.RoleName || 'Customer';
+        document.getElementById('profile-status').textContent = activeText;
+        document.getElementById('profile-fullname').value = profile.FullName || '';
+        document.getElementById('profile-email-input').value = profile.Email || '';
+        document.getElementById('profile-created-at').textContent = formatDate(profile.CreatedAt);
+        document.getElementById('profile-account-type').textContent = profile.RoleName || 'Khách hàng';
+        document.getElementById('profile-summary-name').textContent = profile.FullName || '-';
+        document.getElementById('profile-summary-email').textContent = profile.Email || '-';
+        document.getElementById('profile-summary-status').textContent = activeText;
+        document.getElementById('profile-summary-role').textContent = profile.RoleName || 'Customer';
+    }
+
+    async function ensureUserIsActive() {
+        const response = await fetch('/auth/check-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: user.email })
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.success || !result.isActive) {
+            localStorage.removeItem('user');
+            alert(result.message || 'Tài khoản của bạn đã bị khóa.');
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        return true;
+    }
+
+    async function loadProfile() {
+        const response = await fetch(`/api/profile?email=${encodeURIComponent(user.email)}`);
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Không thể tải hồ sơ khách hàng.');
+        }
+
+        fillProfile(result.profile);
+    }
+
+    async function saveProfile() {
+        clearMessage('profile-message');
+        const saveButton = document.getElementById('profile-save-btn');
+        const fullName = document.getElementById('profile-fullname').value.trim();
+
+        if (!fullName) {
+            setMessage('profile-message', 'Vui lòng nhập họ và tên.', 'error');
+            return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = 'Đang lưu...';
+
+        try {
+            const response = await fetch('/api/profile', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    currentEmail: user.email,
+                    fullName,
+                    newEmail: user.email
+                })
+            });
+
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Không thể cập nhật hồ sơ.');
+            }
+
+            user = result.user;
+            localStorage.setItem('user', JSON.stringify(result.user));
+            fillProfile(result.profile);
+            setMessage('profile-message', result.message || 'Cập nhật hồ sơ thành công.', 'success');
+        } catch (error) {
+            setMessage('profile-message', error.message || 'Không thể cập nhật hồ sơ.', 'error');
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = 'Lưu thay đổi';
+        }
+    }
+
+    async function changePassword() {
+        clearMessage('password-message');
+        const button = document.getElementById('change-password-btn');
+        const currentPassword = document.getElementById('current-password').value;
+        const newPassword = document.getElementById('new-password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            setMessage('password-message', 'Vui lòng nhập đầy đủ thông tin đổi mật khẩu.', 'error');
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = 'Đang cập nhật...';
+
+        try {
+            const response = await fetch('/api/profile/change-password', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: user.email,
+                    currentPassword,
+                    newPassword,
+                    confirmPassword
+                })
+            });
+
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Không thể đổi mật khẩu.');
+            }
+
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            setMessage('password-message', result.message || 'Đổi mật khẩu thành công.', 'success');
+        } catch (error) {
+            setMessage('password-message', error.message || 'Không thể đổi mật khẩu.', 'error');
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Cập nhật mật khẩu';
+        }
+    }
+
+    async function loadOrders() {
+        const response = await fetch(`/api/profile/orders?email=${encodeURIComponent(user.email)}`);
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Không thể tải lịch sử đơn hàng.');
+        }
+
+        profileOrders = result.orders;
+        document.getElementById('profile-order-count').textContent = profileOrders.length;
+        document.getElementById('profile-total-spent').textContent = formatCurrency(
+            profileOrders.reduce((sum, item) => sum + Number(item.TotalAmount || 0), 0)
+        );
+        renderOrdersTable();
+    }
+
+    function renderOrdersTable() {
+        const keyword = normalizeText(document.getElementById('profile-order-search')?.value || '');
+        const rows = keyword
+            ? profileOrders.filter(item => normalizeText(`${item.OrderID} ${item.Status} ${item.PaymentStatus} ${item.PaymentCode}`).includes(keyword))
+            : profileOrders;
+
+        document.getElementById('profile-orders-table').innerHTML = rows.length
+            ? rows.map(item => `
+                <tr class="border-t border-zinc-100">
+                    <td class="py-4 font-bold">#${item.OrderID}</td>
+                    <td class="py-4">${formatDate(item.OrderDate)}</td>
+                    <td class="py-4">${formatCurrency(item.TotalAmount)}</td>
+                    <td class="py-4">${item.Status || ''}</td>
+                    <td class="py-4">${getUserPaymentStatus(item.PaymentStatus)}</td>
+                    <td class="py-4 font-bold">${item.PaymentCode || '-'}</td>
+                    <td class="py-4 max-w-[280px] whitespace-normal">${item.ShippingAddress || ''}</td>
+                </tr>
+            `).join('')
+            : `<tr class="border-t border-zinc-100"><td colspan="7" class="py-6 text-center text-zinc-500">Chưa có đơn hàng nào phù hợp.</td></tr>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const active = await ensureUserIsActive();
+            if (!active) return;
+
+            document.getElementById('profile-order-search').addEventListener('input', renderOrdersTable);
+            await Promise.all([loadProfile(), loadOrders()]);
+        } catch (error) {
+            console.error(error);
+            alert(error.message || 'Không thể tải trang hồ sơ.');
+        }
+    });
+    </script>
+    <script src="chat-widget.js"></script>
+</body>
+</html>

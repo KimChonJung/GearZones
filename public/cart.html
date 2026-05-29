@@ -1,0 +1,574 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng | GEAR ZONE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#f7f7f5] text-zinc-900">
+    <div class="max-w-6xl mx-auto px-6 py-10">
+        <div class="flex items-center justify-between gap-4 mb-8">
+            <div>
+                <p class="text-xs font-black uppercase tracking-[0.3em] text-orange-500 mb-2">Checkout</p>
+                <h1 class="text-4xl md:text-5xl font-black italic uppercase tracking-tighter">Giỏ Hàng Của Bạn</h1>
+            </div>
+            <a href="index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-zinc-200 bg-white font-bold no-underline text-black hover:scale-105 transition">
+                <i class="fa-solid fa-arrow-left"></i>
+                Tiếp tục mua sắm
+            </a>
+        </div>
+
+        <div class="grid lg:grid-cols-[1.2fr_0.8fr] gap-8">
+            <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+                <div class="flex items-end justify-between gap-4 mb-6">
+                    <div>
+                        <p class="text-xs font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Sản phẩm</p>
+                        <h2 class="text-3xl font-black tracking-tighter">Chi tiết giỏ hàng</h2>
+                    </div>
+                    <p id="cart-count" class="text-sm font-bold text-zinc-500">0 sản phẩm</p>
+                </div>
+                <div id="cart-content"></div>
+            </section>
+
+            <aside class="space-y-6">
+                <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+                    <p class="text-xs font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Thông tin giao hàng</p>
+                    <h2 class="text-3xl font-black tracking-tighter mb-6">Hoàn tất đơn hàng</h2>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="shipping-address" class="block text-sm font-bold mb-2">Địa chỉ nhận hàng</label>
+                            <textarea id="shipping-address" rows="3" class="w-full border border-zinc-200 rounded-[24px] px-4 py-3 outline-none focus:border-orange-500" placeholder="Ví dụ: 123 Nguyễn Văn Linh, Hải Châu, Đà Nẵng"></textarea>
+                        </div>
+                        <div>
+                            <label for="customer-note" class="block text-sm font-bold mb-2">Ghi chú cho đơn hàng</label>
+                            <textarea id="customer-note" rows="3" class="w-full border border-zinc-200 rounded-[24px] px-4 py-3 outline-none focus:border-orange-500" placeholder="Ví dụ: giao giờ hành chính, gọi trước khi giao..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <p class="text-sm font-bold mb-3">Phương thức thanh toán</p>
+                        <div class="space-y-3">
+                            <label class="flex items-start gap-3 border border-zinc-200 rounded-[24px] px-4 py-4 cursor-pointer">
+                                <input type="radio" name="payment-method" value="COD" checked class="mt-1 accent-black">
+                                <div>
+                                    <p class="font-black">Thanh toán khi nhận hàng (COD)</p>
+                                    <p class="text-sm text-zinc-500">Đơn hàng sẽ được xác nhận trước khi giao. Khách thanh toán trực tiếp khi nhận hàng.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 border border-zinc-200 rounded-[24px] px-4 py-4 cursor-pointer">
+                                <input type="radio" name="payment-method" value="BANK" class="mt-1 accent-black">
+                                <div>
+                                    <p class="font-black">Chuyển khoản / quét  QR</p>
+                                    <p class="text-sm text-zinc-500">Hệ thống sẽ gửi OTP xác nhận về email, sau đó hiển thị mã QR để bạn thanh toán.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="bank-preview" class="hidden mt-6 rounded-[28px] border border-orange-100 bg-orange-50/70 p-5">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <p class="text-[10px] font-black uppercase tracking-[0.24em] text-orange-500 mb-2">Thanh toán QR</p>
+                                <h3 class="text-xl font-black">Thông tin chuyển khoản</h3>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-white text-xs font-black text-orange-500">BANK</span>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-4 mt-5 text-sm">
+                            <div class="rounded-[22px] bg-white p-4">
+                                <p class="text-zinc-400 text-xs uppercase tracking-[0.2em] mb-2">Ngân hàng</p>
+                                <p id="preview-bank-name" class="font-bold">Đang tải...</p>
+                            </div>
+                            <div class="rounded-[22px] bg-white p-4">
+                                <p class="text-zinc-400 text-xs uppercase tracking-[0.2em] mb-2">Chủ tài khoản</p>
+                                <p id="preview-bank-owner" class="font-bold">Đang tải...</p>
+                            </div>
+                            <div class="rounded-[22px] bg-white p-4">
+                                <p class="text-zinc-400 text-xs uppercase tracking-[0.2em] mb-2">Số tài khoản</p>
+                                <div class="flex items-center justify-between gap-3">
+                                    <p id="preview-bank-account" class="font-bold break-all">Đang tải...</p>
+                                    <button type="button" onclick="copyPreviewAccount()" class="px-3 py-2 rounded-full bg-zinc-900 text-white text-xs font-bold">Sao chép</button>
+                                </div>
+                            </div>
+                            <div class="rounded-[22px] bg-white p-4">
+                                <p class="text-zinc-400 text-xs uppercase tracking-[0.2em] mb-2">Lưu ý</p>
+                                <p class="font-medium text-zinc-600">Sau khi xác thực OTP thành công, hệ thống sẽ tạo mã QR và mã chuyển khoản riêng cho đơn hàng của bạn.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="cart-total" class="mt-8"></div>
+                </section>
+
+                <section id="payment-result" class="hidden bg-[#111111] text-white rounded-[36px] p-8 shadow-xl">
+                    <p class="text-xs font-black uppercase tracking-[0.3em] text-orange-400 mb-2">Kết quả thanh toán</p>
+                    <h3 class="text-3xl font-black tracking-tighter mb-4">Đơn hàng đã được tạo thành công</h3>
+                    <div id="payment-result-content" class="space-y-4 text-sm text-zinc-200"></div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <div id="otp-modal" class="hidden fixed inset-0 z-[200] bg-black/55 backdrop-blur-sm px-4">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="w-full max-w-md bg-white rounded-[32px] shadow-2xl border border-zinc-100 p-8">
+                <p class="text-xs font-black uppercase tracking-[0.28em] text-orange-500 mb-2">OTP Checkout</p>
+                <h3 class="text-3xl font-black tracking-tighter mb-3">Xác nhận thanh toán</h3>
+                <p id="otp-modal-message" class="text-zinc-500 leading-relaxed mb-6">
+                    Mã OTP xác nhận thanh toán đã được gửi. Vui lòng nhập mã để tiếp tục.
+                </p>
+                <input id="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập mã OTP 6 số" class="w-full border border-zinc-200 rounded-[22px] px-4 py-4 outline-none focus:border-orange-500 text-lg font-bold tracking-[0.35em] text-center">
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeOtpModal()" class="flex-1 px-5 py-3 rounded-full border border-zinc-200 font-bold">Hủy</button>
+                    <button id="otp-confirm-btn" type="button" onclick="confirmCheckoutOtp()" class="flex-1 px-5 py-3 rounded-full bg-black text-white font-bold hover:bg-orange-500 transition">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    let paymentConfig = null;
+    let pendingCheckoutToken = '';
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('vi-VN').format(Number(value || 0)) + 'đ';
+    }
+
+    function getCart() {
+        return JSON.parse(localStorage.getItem('cart')) || [];
+    }
+
+    function setCart(cart) {
+        localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function getSelectedPaymentMethod() {
+        return document.querySelector('input[name="payment-method"]:checked')?.value || 'COD';
+    }
+
+    async function copyText(text) {
+        try {
+            await navigator.clipboard.writeText(String(text || ''));
+            alert('Đã sao chép nội dung thành công.');
+        } catch (error) {
+            window.prompt('Vui lòng sao chép thủ công nội dung sau:', text);
+        }
+    }
+
+    function copyPreviewAccount() {
+        copyText(paymentConfig?.bankAccount || '');
+    }
+
+    function getUserPaymentStatus(status) {
+        if (
+            status === 'Đã chuyển khoản' ||
+            status === 'Đã thanh toán' ||
+            status === 'Da chuyen khoan' ||
+            status === 'Da thanh toan' ||
+            status === 'ÄÃ£ thanh toÃ¡n'
+        ) {
+            return 'Đã thanh toán';
+        }
+        if (
+            status === 'Chờ xác nhận chuyển khoản' ||
+            status === 'Cho xac nhan chuyen khoan' ||
+            status === 'Chá» xÃ¡c nháº­n chuyá»ƒn khoáº£n'
+        ) {
+            return 'Chờ thanh toán';
+        }
+        if (status === 'ChÆ°a thanh toÃ¡n') {
+            return 'Chưa thanh toán';
+        }
+        return status || '';
+    }
+
+    function updatePaymentPreview() {
+        const selected = getSelectedPaymentMethod();
+        const preview = document.getElementById('bank-preview');
+
+        if (selected === 'BANK' && paymentConfig && paymentConfig.hasQr) {
+            preview.classList.remove('hidden');
+            document.getElementById('preview-bank-name').textContent = paymentConfig.bankName || 'Sacombank';
+            document.getElementById('preview-bank-owner').textContent = paymentConfig.bankOwner || '';
+            document.getElementById('preview-bank-account').textContent = paymentConfig.bankAccount || '';
+        } else {
+            preview.classList.add('hidden');
+        }
+    }
+
+    function renderCart() {
+        const cart = getCart();
+        const container = document.getElementById('cart-content');
+        const totalContainer = document.getElementById('cart-total');
+        const cartCount = document.getElementById('cart-count');
+
+        if (!cart.length) {
+            cartCount.textContent = '0 sản phẩm';
+            container.innerHTML = `
+                <div class="text-center py-12">
+                    <p class="text-zinc-400 mb-4">Giỏ hàng của bạn hiện chưa có sản phẩm nào.</p>
+                    <a href="index.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-black text-white font-bold no-underline">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        Khám phá sản phẩm
+                    </a>
+                </div>
+            `;
+            totalContainer.innerHTML = '';
+            return;
+        }
+
+        let total = 0;
+        cartCount.textContent = `${cart.length} sản phẩm`;
+        container.innerHTML = cart.map((item, index) => {
+            total += Number(item.price || 0) * Number(item.quantity || 0);
+            return `
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5 py-6 border-b border-zinc-100 last:border-b-0">
+                    <div class="flex items-center gap-4">
+                        <div class="w-24 h-24 rounded-[28px] bg-[#f7f7f5] border border-zinc-100 p-3 flex items-center justify-center">
+                            <img src="${item.image || ''}" alt="${item.name}" class="w-full h-full object-contain">
+                        </div>
+                        <div>
+                            <p class="text-xs font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Mã #${item.id}</p>
+                            <h3 class="text-lg font-black leading-tight">${item.name}</h3>
+                            <p class="text-sm text-zinc-500 mt-2">${formatCurrency(item.price)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-4 border border-zinc-200 rounded-full px-4 py-2">
+                            <button onclick="updateQty(${index}, -1)" class="font-black text-lg">-</button>
+                            <span class="font-bold min-w-[24px] text-center">${item.quantity}</span>
+                            <button onclick="updateQty(${index}, 1)" class="font-black text-lg">+</button>
+                        </div>
+                        <div class="min-w-[120px] text-right font-black">${formatCurrency(item.price * item.quantity)}</div>
+                        <button onclick="removeItem(${index})" class="w-11 h-11 rounded-full bg-red-50 text-red-500 hover:bg-red-100 transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        totalContainer.innerHTML = `
+            <div class="space-y-3 border-t border-zinc-100 pt-6">
+                <div class="flex items-center justify-between text-sm text-zinc-500">
+                    <span>Tạm tính</span>
+                    <span>${formatCurrency(total)}</span>
+                </div>
+                <div class="flex items-center justify-between text-base font-bold">
+                    <span>Tổng thanh toán</span>
+                    <span>${formatCurrency(total)}</span>
+                </div>
+                <button onclick="processCheckout()" class="w-full mt-3 bg-black text-white px-6 py-4 rounded-full font-black hover:bg-orange-500 transition">
+                    Xác nhận đặt hàng
+                </button>
+            </div>
+        `;
+    }
+
+    function updateQty(index, change) {
+        const cart = getCart();
+        cart[index].quantity = Math.max(1, Number(cart[index].quantity || 1) + change);
+        setCart(cart);
+        renderCart();
+    }
+
+    function removeItem(index) {
+        const cart = getCart();
+        cart.splice(index, 1);
+        setCart(cart);
+        renderCart();
+    }
+
+    async function ensureUserIsActive(options = {}) {
+        const { requireLogin = false } = options;
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        if (!user || !user.email) {
+            if (requireLogin) {
+                alert('Vui lòng đăng nhập để tiếp tục.');
+                window.location.href = 'login.html';
+            }
+            return null;
+        }
+
+        const response = await fetch('/auth/check-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: user.email })
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.success || !result.isActive) {
+            localStorage.removeItem('user');
+            alert(result.message || 'Tài khoản của bạn hiện đang bị khóa.');
+            window.location.href = 'login.html';
+            return null;
+        }
+
+        return user;
+    }
+
+    async function loadPaymentConfig() {
+        try {
+            const response = await fetch('/api/payment-config');
+            const result = await response.json();
+            if (response.ok && result.success) {
+                paymentConfig = result.payment;
+                updatePaymentPreview();
+            }
+        } catch (error) {
+            console.error('Không thể tải cấu hình thanh toán:', error);
+        }
+    }
+
+    function showPaymentResult(result) {
+        const box = document.getElementById('payment-result');
+        const content = document.getElementById('payment-result-content');
+        const isBank = result.paymentMethod === 'BANK';
+
+        content.innerHTML = `
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div class="bg-white/5 rounded-[24px] p-4">
+                    <p class="text-zinc-400 text-xs uppercase tracking-[0.24em] mb-2">Mã đơn</p>
+                    <p class="text-xl font-black">#${result.orderId}</p>
+                </div>
+                <div class="bg-white/5 rounded-[24px] p-4">
+                    <p class="text-zinc-400 text-xs uppercase tracking-[0.24em] mb-2">Trạng thái</p>
+                    <p id="payment-result-status" class="text-base font-bold">${getUserPaymentStatus(result.paymentStatus)}</p>
+                </div>
+            </div>
+            ${isBank && result.qrData ? `
+                <div class="grid md:grid-cols-[280px_1fr] gap-5 items-start">
+                    <div class="bg-white rounded-[28px] p-4">
+                        <img src="${result.qrData.qrImageUrl}" alt="QR chuyển khoản" class="w-full rounded-[20px]">
+                        <div class="mt-4 grid grid-cols-3 gap-2">
+                            <button onclick="copyText('${result.qrData.bankAccount || ''}')" class="px-3 py-2 rounded-full bg-zinc-100 text-zinc-800 text-xs font-bold">Số TK</button>
+                            <button onclick="copyText('${result.qrData.addInfo || ''}')" class="px-3 py-2 rounded-full bg-zinc-100 text-zinc-800 text-xs font-bold">Nội dung</button>
+                            <button onclick="copyText('${result.orderId || ''}')" class="px-3 py-2 rounded-full bg-zinc-100 text-zinc-800 text-xs font-bold">Mã đơn</button>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-zinc-400 text-xs uppercase tracking-[0.24em] mb-1">Ngân hàng</p>
+                            <p class="font-bold">${result.qrData.bankName || 'Sacombank'}</p>
+                        </div>
+                        <div>
+                            <p class="text-zinc-400 text-xs uppercase tracking-[0.24em] mb-1">Chủ tài khoản</p>
+                            <p class="font-bold">${result.qrData.bankOwner || ''}</p>
+                        </div>
+                        <div>
+                            <p class="text-zinc-400 text-xs uppercase tracking-[0.24em] mb-1">Số tài khoản</p>
+                            <p class="font-bold">${result.qrData.bankAccount || ''}</p>
+                        </div>
+                        <div>
+                            <p class="text-zinc-400 text-xs uppercase tracking-[0.24em] mb-1">Nội dung chuyển khoản</p>
+                            <p class="font-bold">${result.qrData.addInfo || result.paymentCode}</p>
+                        </div>
+                        <div>
+                            <p class="text-zinc-400 text-xs uppercase tracking-[0.24em] mb-1">Số tiền</p>
+                            <p class="font-bold">${formatCurrency(result.qrData.amount)}</p>
+                        </div>
+                        <div class="rounded-[22px] border border-white/10 bg-white/5 p-4">
+                            <p class="text-zinc-300 text-sm leading-relaxed">
+                                Vui lòng quét mã QR bằng ứng dụng ngân hàng, chuyển đúng nội dung thanh toán, sau đó bấm xác nhận để hệ thống ghi nhận giao dịch.
+                            </p>
+                        </div>
+                        <button id="mark-paid-btn" onclick="markBankTransferPaid(${result.orderId})" class="px-5 py-3 rounded-full bg-orange-500 text-white font-black hover:bg-orange-400 transition">
+                            Tôi đã chuyển khoản
+                        </button>
+                    </div>
+                </div>
+            ` : isBank ? `
+                <div class="bg-white/5 rounded-[24px] p-4">
+                    <p class="font-bold mb-2">Đơn chuyển khoản đã được tạo.</p>
+                    <p>Hệ thống chưa đủ cấu hình để tạo mã QR. Vui lòng bổ sung BANK_BIN, BANK_ACCOUNT, BANK_OWNER và BANK_NAME trong file .env.</p>
+                    <p class="mt-3">Mã thanh toán của đơn hàng là <span class="font-black">${result.paymentCode || ''}</span>.</p>
+                </div>
+            ` : `
+                <div class="bg-white/5 rounded-[24px] p-4">
+                    <p class="font-bold">Đơn hàng COD đã được ghi nhận. Quản trị viên sẽ xác nhận trước khi giao hàng.</p>
+                </div>
+            `}
+        `;
+
+        box.classList.remove('hidden');
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function markBankTransferPaid(orderId) {
+        const user = await ensureUserIsActive({ requireLogin: true });
+        if (!user) return;
+
+        const button = document.getElementById('mark-paid-btn');
+        if (button) {
+            button.disabled = true;
+            button.textContent = 'Đang ghi nhận...';
+        }
+
+        try {
+            const response = await fetch(`/api/profile/orders/${orderId}/mark-paid`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: user.email })
+            });
+
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Không thể ghi nhận xác nhận chuyển khoản.');
+            }
+
+            const status = document.getElementById('payment-result-status');
+            if (status) {
+                status.textContent = getUserPaymentStatus(result.paymentStatus);
+            }
+
+            if (button) {
+                button.textContent = 'Đã ghi nhận thanh toán';
+                button.classList.remove('bg-orange-500', 'hover:bg-orange-400');
+                button.classList.add('bg-emerald-600');
+            }
+
+            alert(result.message || 'Hệ thống đã ghi nhận xác nhận thanh toán của bạn.');
+        } catch (error) {
+            if (button) {
+                button.disabled = false;
+                button.textContent = 'Tôi đã chuyển khoản';
+            }
+            alert(error.message || 'Không thể ghi nhận xác nhận chuyển khoản.');
+        }
+    }
+
+    function openOtpModal(message, checkoutToken) {
+        pendingCheckoutToken = checkoutToken;
+        document.getElementById('otp-modal-message').textContent = message;
+        document.getElementById('otp-input').value = '';
+        document.getElementById('otp-modal').classList.remove('hidden');
+        document.getElementById('otp-input').focus();
+    }
+
+    function closeOtpModal() {
+        pendingCheckoutToken = '';
+        document.getElementById('otp-modal').classList.add('hidden');
+    }
+
+    async function confirmCheckoutOtp() {
+        const otp = document.getElementById('otp-input').value.trim();
+        if (!pendingCheckoutToken || !otp) {
+            alert('Vui lòng nhập mã OTP hợp lệ.');
+            return;
+        }
+
+        const confirmButton = document.getElementById('otp-confirm-btn');
+        confirmButton.disabled = true;
+        confirmButton.textContent = 'Đang xử lý...';
+
+        try {
+            const response = await fetch('/api/checkout/confirm', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    checkoutToken: pendingCheckoutToken,
+                    otp
+                })
+            });
+
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                alert(result.message || 'Không thể xác nhận thanh toán.');
+                return;
+            }
+
+            closeOtpModal();
+            setCart([]);
+            renderCart();
+            showPaymentResult(result);
+            alert(result.paymentMethod === 'BANK'
+                ? `Đơn hàng #${result.orderId} đã được tạo. Vui lòng quét mã QR để hoàn tất thanh toán.`
+                : `Đặt hàng thành công. Mã đơn của bạn là #${result.orderId}.`);
+        } catch (error) {
+            alert('Đã xảy ra lỗi khi xác nhận OTP: ' + error.message);
+        } finally {
+            confirmButton.disabled = false;
+            confirmButton.textContent = 'Xác nhận';
+        }
+    }
+
+    async function processCheckout() {
+        const cart = getCart();
+        if (!cart.length) {
+            alert('Giỏ hàng của bạn đang trống.');
+            return;
+        }
+
+        const user = await ensureUserIsActive({ requireLogin: true });
+        if (!user) {
+            return;
+        }
+
+        const shippingAddress = document.getElementById('shipping-address').value.trim();
+        const customerNote = document.getElementById('customer-note').value.trim();
+
+        if (!shippingAddress) {
+            alert('Vui lòng nhập địa chỉ nhận hàng.');
+            return;
+        }
+
+        const payload = {
+            email: user.email,
+            shippingAddress,
+            customerNote,
+            paymentMethod: getSelectedPaymentMethod(),
+            details: cart.map(item => ({
+                productID: item.id,
+                quantity: item.quantity,
+                price: item.price
+            }))
+        };
+
+        try {
+            const otpResponse = await fetch('/api/checkout/request-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const otpResult = await otpResponse.json();
+            if (!otpResponse.ok || !otpResult.success) {
+                alert(otpResult.message || 'Không thể gửi OTP xác nhận thanh toán.');
+                return;
+            }
+
+            let modalMessage = otpResult.message || 'Mã OTP xác nhận thanh toán đã được gửi về email của bạn.';
+            if (otpResult.otpDelivery === 'dev' && otpResult.devOtp) {
+                modalMessage += ` OTP dùng thử của bạn là ${otpResult.devOtp}.`;
+            }
+
+            openOtpModal(modalMessage, otpResult.checkoutToken);
+        } catch (error) {
+            alert('Đã xảy ra lỗi khi gửi OTP thanh toán: ' + error.message);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        renderCart();
+        await ensureUserIsActive();
+        await loadPaymentConfig();
+        document.querySelectorAll('input[name="payment-method"]').forEach(input => {
+            input.addEventListener('change', updatePaymentPreview);
+        });
+        document.getElementById('otp-input').addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                confirmCheckoutOtp();
+            }
+        });
+    });
+    </script>
+    <script src="chat-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEARZONE | Tai nghe</title>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #ffffff; scroll-behavior: smooth; }
+        .product-card:hover img { transform: scale(1.08); transition: 0.4s; }
+        .glass-header { background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(14px); }
+        .bg-gear-gradient { background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 55%, #eef9f5 100%); }
+    </style>
+</head>
+<body class="overflow-x-hidden text-zinc-950">
+    <header class="glass-header sticky top-0 z-[100] border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center gap-4">
+            <a href="index.html" class="text-2xl font-black tracking-tighter italic uppercase no-underline text-black">GEARZONE</a>
+            <nav class="hidden lg:flex space-x-8 font-bold text-[13px] uppercase tracking-widest text-zinc-600">
+                <a href="Chuot.html" class="hover:text-black transition no-underline">Chuột Gaming</a>
+                <a href="Banphim.html" class="hover:text-black transition no-underline">Bàn phím</a>
+                <a href="Tainghe.html" class="text-black no-underline">Tai nghe</a>
+                <a href="phukienkhac.html" class="hover:text-black transition no-underline">Phụ kiện khác</a>
+            </nav>
+            <div class="flex items-center space-x-4">
+                <i class="fa-solid fa-magnifying-glass cursor-pointer text-lg" onclick="focusSearch()"></i>
+                <a href="cart.html" class="relative p-3 flex items-center justify-center hover:bg-gray-100 rounded-full transition-all no-underline text-black">
+                    <i class="fa-solid fa-cart-shopping text-xl"></i>
+                    <span id="cart-count" class="absolute top-1 right-1 bg-orange-500 text-white text-[10px] w-5 h-5 rounded-full hidden items-center justify-center font-bold">0</span>
+                </a>
+                <div id="auth-container"></div>
+            </div>
+        </div>
+    </header>
+
+    <section class="bg-gear-gradient pt-16 pb-24 px-6">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 items-center">
+            <div data-aos="fade-right">
+                <span class="text-orange-500 font-bold text-xs uppercase flex items-center mb-6 tracking-[0.2em]">
+                    <span class="w-2 h-2 bg-orange-500 rounded-full mr-2"></span> Âm thanh rõ, giao tiếp sắc nét
+                </span>
+                <h1 class="text-[50px] md:text-[55px] lg:text-[75px] leading-[1.25] font-black tracking-tighter uppercase mb-8">
+                    Tai nghe Gaming Ấn tượng
+                </h1>
+                <p class="text-zinc-500 text-lg max-w-md mb-10 leading-relaxed">
+                    Không gian âm thanh tốt giúp trải nghiệm chơi game trọn vẹn hơn. 
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#product-grid" class="bg-black text-white px-10 py-5 rounded-full font-black text-sm shadow-2xl no-underline">Xem danh sách</a>
+                    <a href="cart.html" class="bg-white border border-zinc-200 px-10 py-5 rounded-full font-black text-sm text-black no-underline">Mở giỏ hàng</a>
+                </div>
+            </div>
+            <div class="relative" data-aos="zoom-in">
+                <img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1200&q=80" alt="Tai nghe gaming" class="rounded-[40px] shadow-2xl w-full h-[520px] object-cover">
+            </div>
+        </div>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-6 py-24">
+        <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-6 mb-8">
+            <div>
+                <p class="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-3">Hãy mua theo phong cách của bạn</p>
+                <h2 class="text-4xl font-black italic uppercase">Tai nghe</h2>
+            </div>
+            <p class="text-zinc-500 max-w-xl leading-relaxed">
+                Danh mục tai nghe được cập nhật trực tiếp từ hệ thống quản trị để bạn theo dõi các mẫu mới nhanh hơn.
+            </p>
+        </div>
+
+        <div class="mb-10">
+            <label for="product-search" class="block text-[10px] font-black uppercase tracking-[0.25em] text-zinc-400 mb-3">Tìm kiếm sản phẩm</label>
+            <input id="product-search" type="text" placeholder="Nhập tên tai nghe bạn muốn tìm..." class="w-full md:max-w-xl border border-zinc-200 rounded-full px-6 py-4 outline-none focus:border-orange-500">
+        </div>
+
+        <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <p class="col-span-full text-center py-10 text-zinc-400">Đang tải danh sách tai nghe...</p>
+        </div>
+    </section>
+
+    <footer class="bg-white pt-20 pb-10 px-6 border-t border-zinc-100 text-center">
+        <div class="text-2xl font-black italic uppercase mb-8 tracking-tighter">GEARZONE</div>
+        <p class="text-zinc-300 text-[10px] uppercase font-bold">© 2026 Gear Zone - 0823536016 </p>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 900, once: true });
+        let allProducts = [];
+
+        function normalizeText(text) {
+            return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function focusSearch() {
+            const input = document.getElementById('product-search');
+            if (!input) return;
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
+        }
+
+        function applySearchFromUrl() {
+            const input = document.getElementById('product-search');
+            if (!input) return;
+            const keyword = new URLSearchParams(window.location.search).get('search');
+            if (keyword) {
+                input.value = keyword;
+            }
+        }
+
+        async function ensureUserIsActive() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user || !user.email) return false;
+            try {
+                const response = await fetch('/auth/check-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: user.email })
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success || !result.isActive) {
+                    localStorage.removeItem('user');
+                    alert(result.message || 'Tài khoản của bạn đã bị khóa.');
+                    window.location.href = 'login.html';
+                    return false;
+                }
+            } catch (error) {
+                console.error('Lỗi kiểm tra trạng thái tài khoản:', error);
+            }
+            return true;
+        }
+
+        async function checkLoginStatus() {
+            const userData = localStorage.getItem('user');
+            const authContainer = document.getElementById('auth-container');
+            if (!authContainer) return;
+            if (userData) {
+                const isActive = await ensureUserIsActive();
+                if (!isActive) return;
+                const user = JSON.parse(userData);
+                const adminLink = user.role === 'admin' ? '<a href="admin.html" class="bg-orange-500 text-white px-4 py-2 rounded-full text-xs font-black uppercase no-underline">Admin</a>' : '';
+                authContainer.innerHTML = `<div class="flex items-center gap-3">${adminLink}<a href="profile.html" class="flex items-center space-x-3 bg-zinc-50 px-4 py-2 rounded-full border border-zinc-100 no-underline hover:border-orange-300 transition" title="Mở hồ sơ khách hàng"><span class="text-[11px] font-black uppercase italic text-orange-500"><i class="fa-solid fa-circle-user mr-1"></i> ${user.name}</span></a><button onclick="logout()" class="text-[9px] font-bold text-zinc-400 hover:text-red-500 uppercase transition">Thoát</button></div>`;
+                return;
+            }
+            authContainer.innerHTML = `<button onclick="window.location.href='login.html'" class="bg-black text-white px-6 py-2.5 rounded-full font-bold text-sm shadow-xl hover:scale-105 transition">Đăng nhập</button>`;
+        }
+
+        function logout() {
+            if (confirm('Bạn muốn đăng xuất?')) {
+                localStorage.removeItem('user');
+                window.location.reload();
+            }
+        }
+
+        function addToCart(id, name, price, image) {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const itemIndex = cart.findIndex(item => item.id === id);
+            if (itemIndex > -1) cart[itemIndex].quantity += 1;
+            else cart.push({ id, name, price, image, quantity: 1 });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartBadge();
+            alert(`Đã thêm ${name} vào giỏ hàng!`);
+        }
+
+        function updateCartBadge() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const badge = document.getElementById('cart-count');
+            const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+            if (!badge) return;
+            badge.innerText = total;
+            badge.style.display = total > 0 ? 'flex' : 'none';
+        }
+
+        function renderUI(products) {
+            const grid = document.getElementById('product-grid');
+            const keyword = normalizeText(document.getElementById('product-search')?.value || '');
+            const filteredProducts = keyword ? products.filter(product => normalizeText(product.ProductName).includes(keyword)) : products;
+            if (!products || products.length === 0) {
+                grid.innerHTML = "<p class='col-span-full text-center py-10 text-zinc-400'>Chưa có sản phẩm tai nghe nào trong danh mục này.</p>";
+                return;
+            }
+            if (filteredProducts.length === 0) {
+                grid.innerHTML = "<p class='col-span-full text-center py-10 text-zinc-500'>Không tìm thấy sản phẩm phù hợp với từ khóa của bạn.</p>";
+                return;
+            }
+            grid.innerHTML = filteredProducts.map((p, index) => `
+                <div class="bg-white p-5 rounded-[40px] border border-zinc-100 shadow-sm product-card group" data-aos="fade-up" data-aos-delay="${index * 60}">
+                    <div class="bg-[#F6F6F8] rounded-[35px] aspect-square flex items-center justify-center p-8 relative overflow-hidden">
+                        <img src="${p.ImageUrl || 'https://placehold.co/400x400?text=Headset'}" alt="${p.ProductName}" class="w-full h-full object-contain transition duration-500">
+                        <button onclick="addToCart('${p.ProductID}', '${String(p.ProductName).replace(/'/g, "\\'")}', ${p.Price}, '${p.ImageUrl || ''}')" class="absolute bottom-5 right-5 ${Number(p.Stock || 0) > 0 ? 'bg-black hover:bg-orange-500' : 'bg-zinc-300 cursor-not-allowed'} text-white w-12 h-12 rounded-full flex items-center justify-center transition shadow-2xl" ${Number(p.Stock || 0) > 0 ? '' : 'disabled'}><i class="fa-solid fa-cart-shopping"></i></button>
+                    </div>
+                    <div class="mt-8 px-2">
+                        <p class="text-[10px] font-black uppercase tracking-[0.25em] text-zinc-400 mb-3">Tai nghe</p>
+                        <h4 class="font-black text-md uppercase italic leading-tight min-h-[48px]">${p.ProductName}</h4>
+                        <p class="text-sm text-zinc-500 mt-3">${Number(p.Stock || 0) > 0 ? `Còn ${p.Stock} sản phẩm` : 'Hết hàng'}</p>
+                        <p class="text-2xl font-black mt-4">${new Intl.NumberFormat('vi-VN').format(p.Price)}đ</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function fetchProducts() {
+            try {
+                const response = await fetch('/products/category/3');
+                allProducts = await response.json();
+                renderUI(allProducts);
+            } catch (error) {
+                console.error('Lỗi tải tai nghe:', error);
+                document.getElementById('product-grid').innerHTML = "<p class='col-span-full text-center py-10 text-zinc-500'>Không thể tải danh sách tai nghe.</p>";
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkLoginStatus();
+            applySearchFromUrl();
+            document.getElementById('product-search')?.addEventListener('input', () => renderUI(allProducts));
+            fetchProducts();
+            updateCartBadge();
+        });
+    </script>
+    <script src="chat-widget.js"></script>
+</body>
+</html>

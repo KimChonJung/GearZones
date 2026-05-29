@@ -1,0 +1,839 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Quản Trị | GEAR ZONE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f7f7f5; }
+    </style>
+</head>
+<body class="text-zinc-900">
+    <header class="sticky top-0 z-50 bg-white/85 backdrop-blur border-b border-zinc-100">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+            <a href="index.html" class="text-2xl font-black tracking-tighter italic uppercase no-underline text-black">GEARZONE</a>
+            <div class="flex items-center gap-3">
+                <a href="profile.html" class="px-5 py-2.5 rounded-full border border-zinc-200 bg-white font-bold text-sm text-black no-underline hover:scale-105 transition">Hồ sơ khách</a>
+                <a href="index.html" class="px-5 py-2.5 rounded-full border border-zinc-200 bg-white font-bold text-sm text-black no-underline hover:scale-105 transition">Về trang chủ</a>
+                <button onclick="logout()" class="px-5 py-2.5 rounded-full bg-black text-white font-bold text-sm hover:bg-orange-500 transition">Đăng xuất</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="max-w-7xl mx-auto px-6 pt-14 pb-8">
+        <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 items-end">
+            <div>
+                <p class="text-xs font-black uppercase tracking-[0.32em] text-orange-500 mb-3">Admin Panel</p>
+                <h1 class="text-5xl md:text-7xl font-black italic uppercase tracking-tighter leading-[0.95] mb-5">Quản trị<br>Gear Zone</h1>
+                <p class="text-lg text-zinc-500 max-w-2xl">Theo dõi người dùng, sản phẩm, thanh toán, đăng nhập và hội thoại khách hàng trong một dashboard đồng bộ.</p>
+            </div>
+            <div class="bg-white rounded-[32px] border border-zinc-100 shadow-sm p-6">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Phiên đăng nhập</p>
+                <p id="admin-name" class="text-2xl font-black">Đang tải...</p>
+                <p class="text-sm text-zinc-500 mt-1">Vai trò: <span id="admin-role" class="font-bold text-orange-500">admin</span></p>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-6 pb-14 space-y-8">
+        <section class="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="bg-white rounded-[30px] p-6 border border-zinc-100 shadow-sm">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Người dùng</p>
+                <p id="total-users" class="text-4xl font-black">0</p>
+            </div>
+            <div class="bg-white rounded-[30px] p-6 border border-zinc-100 shadow-sm">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Đơn hàng</p>
+                <p id="total-orders" class="text-4xl font-black">0</p>
+            </div>
+            <div class="bg-white rounded-[30px] p-6 border border-zinc-100 shadow-sm">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Sản phẩm</p>
+                <p id="total-products" class="text-4xl font-black">0</p>
+            </div>
+            <div class="bg-white rounded-[30px] p-6 border border-zinc-100 shadow-sm">
+                <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Doanh thu</p>
+                <p id="total-revenue" class="text-3xl font-black">0đ</p>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Bảo mật</p>
+                    <h2 class="text-3xl font-black tracking-tighter">Giám sát đăng nhập</h2>
+                </div>
+                <div class="flex w-full md:w-auto gap-3">
+                    <input id="admin-login-audit-search" type="text" placeholder="Tìm theo email, vai trò hoặc lý do..." class="w-full md:w-[320px] border border-zinc-200 rounded-full px-5 py-3 outline-none focus:border-orange-500">
+                    <button id="admin-login-audit-reset" type="button" onclick="resetLoginAuditSection()" class="px-5 py-3 rounded-full border border-zinc-200 font-bold whitespace-nowrap hover:border-orange-500 hover:text-orange-500 transition">Reset</button><button type="button" onclick="deleteLoginAuditLogs()" class="px-5 py-3 rounded-full bg-red-500 text-white font-bold whitespace-nowrap hover:bg-red-600 transition">Xóa</button>
+                </div>
+            </div>
+            <div class="overflow-auto">
+                <table class="w-full text-sm min-w-[1100px]">
+                    <thead>
+                        <tr class="text-left text-zinc-400 uppercase text-[11px]">
+                            <th class="pb-4">Thời gian</th>
+                            <th class="pb-4">Email</th>
+                            <th class="pb-4">Tên</th>
+                            <th class="pb-4">Vai trò</th>
+                            <th class="pb-4">Bước</th>
+                            <th class="pb-4">Kết quả</th>
+                            <th class="pb-4">Lý do</th>
+                            <th class="pb-4">IP</th>
+                            <th class="pb-4">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="login-audit-table"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="grid xl:grid-cols-[0.95fr_1.05fr] gap-8">
+            <div class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+                <div class="mb-6">
+                    <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Người dùng</p>
+                    <h2 class="text-3xl font-black tracking-tighter">Danh sách tài khoản</h2>
+                </div>
+                <div class="overflow-auto">
+                    <table class="w-full text-sm min-w-[760px]">
+                        <thead>
+                            <tr class="text-left text-zinc-400 uppercase text-[11px]">
+                                <th class="pb-4">Tên</th>
+                                <th class="pb-4">Email</th>
+                                <th class="pb-4">Vai trò</th>
+                                <th class="pb-4">Trạng thái</th>
+                                <th class="pb-4">Lưu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="space-y-8">
+                <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+                    <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Thêm sản phẩm</p>
+                    <h2 class="text-3xl font-black tracking-tighter mb-6">Nhập sản phẩm mới</h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <input id="new-product-name" type="text" placeholder="Tên sản phẩm" class="w-full border border-zinc-200 rounded-2xl px-4 py-3 outline-none focus:border-orange-500">
+                        <input id="new-product-price" type="number" placeholder="Giá sản phẩm" class="w-full border border-zinc-200 rounded-2xl px-4 py-3 outline-none focus:border-orange-500">
+                        <input id="new-product-stock" type="number" placeholder="Số lượng tồn" class="w-full border border-zinc-200 rounded-2xl px-4 py-3 outline-none focus:border-orange-500">
+                        <select id="new-product-category" class="w-full border border-zinc-200 rounded-2xl px-4 py-3 outline-none focus:border-orange-500">
+                            <option value="">Chọn danh mục</option>
+                            <option value="0">Trang chủ</option>
+                            <option value="1">Chuột</option>
+                            <option value="2">Bàn phím</option>
+                            <option value="3">Tai nghe</option>
+                            <option value="4">Phụ kiện khác</option>
+                        </select>
+                        <input id="new-product-image" type="text" placeholder="Image URL" class="w-full md:col-span-2 border border-zinc-200 rounded-2xl px-4 py-3 outline-none focus:border-orange-500">
+                    </div>
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        <button onclick="createProduct()" class="px-6 py-3 rounded-full bg-black text-white font-bold hover:bg-orange-500 transition">Thêm sản phẩm</button>
+                    </div>
+                </section>
+
+                <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+                        <div>
+                            <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Sản phẩm</p>
+                            <h2 class="text-3xl font-black tracking-tighter">Danh sách sản phẩm</h2>
+                        </div>
+                        <div class="flex w-full md:w-auto gap-3">
+                            <input id="admin-product-search" type="text" placeholder="Tìm theo mã, tên hoặc danh mục..." class="w-full md:w-[320px] border border-zinc-200 rounded-full px-5 py-3 outline-none focus:border-orange-500">
+                            <button id="admin-product-reset" type="button" onclick="resetProductsSection()" class="px-5 py-3 rounded-full border border-zinc-200 font-bold whitespace-nowrap hover:border-orange-500 hover:text-orange-500 transition">Reset</button><button type="button" onclick="deleteAllProducts()" class="px-5 py-3 rounded-full bg-red-500 text-white font-bold whitespace-nowrap hover:bg-red-600 transition">Xóa</button>
+                        </div>
+                    </div>
+                    <div class="overflow-auto">
+                        <table class="w-full text-sm min-w-[1100px]">
+                            <thead>
+                                <tr class="text-left text-zinc-400 uppercase text-[11px]">
+                                    <th class="pb-4">Mã</th>
+                                    <th class="pb-4">Tên</th>
+                                    <th class="pb-4">Giá</th>
+                                    <th class="pb-4">Tồn</th>
+                                    <th class="pb-4">Danh mục</th>
+                                    <th class="pb-4">Ảnh</th>
+                                    <th class="pb-4">Lưu</th>
+                                    <th class="pb-4">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+        <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Đơn hàng</p>
+                    <h2 class="text-3xl font-black tracking-tighter">Quản lý đơn hàng</h2>
+                </div>
+                <div class="flex w-full lg:w-auto gap-3">
+                    <input id="admin-order-search" type="text" placeholder="Tìm theo mã đơn, khách hàng hoặc mã thanh toán..." class="w-full lg:w-[360px] border border-zinc-200 rounded-full px-5 py-3 outline-none focus:border-orange-500">
+                    <button id="admin-order-reset" type="button" onclick="resetOrdersSection()" class="px-5 py-3 rounded-full border border-zinc-200 font-bold whitespace-nowrap hover:border-orange-500 hover:text-orange-500 transition">Reset</button><button type="button" onclick="deleteAllOrders()" class="px-5 py-3 rounded-full bg-red-500 text-white font-bold whitespace-nowrap hover:bg-red-600 transition">Xóa</button>
+                </div>
+            </div>
+            <div class="overflow-auto">
+                <table class="w-full text-sm min-w-[1400px]">
+                    <thead>
+                        <tr class="text-left text-zinc-400 uppercase text-[11px]">
+                            <th class="pb-4">Mã đơn</th>
+                            <th class="pb-4">Khách hàng</th>
+                            <th class="pb-4">Tổng tiền</th>
+                            <th class="pb-4">Phương thức</th>
+                            <th class="pb-4">Thanh toán</th>
+                            <th class="pb-4">Mã CK</th>
+                            <th class="pb-4">Địa chỉ</th>
+                            <th class="pb-4">Trạng thái đơn</th>
+                            <th class="pb-4">Cập nhật</th>
+                            <th class="pb-4">Chi tiết</th>
+                            <th class="pb-4">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+            <div class="mb-6 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Chi tiết đơn</p>
+                    <h2 class="text-3xl font-black tracking-tighter">Thông tin đơn hàng đang chọn</h2>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button id="order-detail-reset" type="button" onclick="resetOrderDetailSection()" class="px-5 py-3 rounded-full border border-zinc-200 font-bold whitespace-nowrap hover:border-orange-500 hover:text-orange-500 transition">Reset chi tiết</button>
+                    <button id="order-detail-delete" type="button" onclick="deleteSelectedOrder()" class="px-5 py-3 rounded-full bg-red-500 text-white font-bold whitespace-nowrap hover:bg-red-600 transition">Xóa đơn đang chọn</button>
+                </div>
+            </div>
+            <div id="order-detail-empty" class="text-zinc-500">Chọn một đơn hàng ở bảng phía trên để xem chi tiết sản phẩm.</div>
+            <div id="order-detail-box" class="hidden">
+                <div id="order-detail-meta" class="grid md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6"></div>
+                <div id="order-detail-note" class="hidden rounded-[24px] bg-[#f7f7f5] px-5 py-4 text-sm mb-6"></div>
+                <div class="overflow-auto">
+                    <table class="w-full text-sm min-w-[760px]">
+                        <thead>
+                            <tr class="text-left text-zinc-400 uppercase text-[11px]">
+                                <th class="pb-4">Sản phẩm</th>
+                                <th class="pb-4">Đơn giá</th>
+                                <th class="pb-4">Số lượng</th>
+                                <th class="pb-4">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody id="order-detail-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-[36px] p-8 border border-zinc-100 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-[0.28em] text-zinc-400 mb-2">Chat realtime</p>
+                    <h2 class="text-3xl font-black tracking-tighter">Hội thoại khách hàng</h2>
+                </div>
+                <div class="flex w-full lg:w-auto gap-3">
+                    <input id="admin-chat-search" type="text" placeholder="Tìm theo tên, email hoặc nội dung gần nhất..." class="w-full lg:w-[360px] border border-zinc-200 rounded-full px-5 py-3 outline-none focus:border-orange-500">
+                    <button id="admin-chat-reset" type="button" onclick="resetChatSection()" class="px-5 py-3 rounded-full border border-zinc-200 font-bold whitespace-nowrap hover:border-orange-500 hover:text-orange-500 transition">Reset</button><button type="button" onclick="deleteAllChatConversations()" class="px-5 py-3 rounded-full bg-red-500 text-white font-bold whitespace-nowrap hover:bg-red-600 transition">Xóa</button>
+                </div>
+            </div>
+            <div class="grid xl:grid-cols-[0.42fr_0.58fr] gap-6">
+                <div class="rounded-[28px] border border-zinc-100 bg-[#fafaf9] overflow-hidden">
+                    <div id="admin-chat-list" class="max-h-[580px] overflow-y-auto">
+                        <div class="p-5 text-zinc-500">Đang tải danh sách hội thoại...</div>
+                    </div>
+                </div>
+                <div class="rounded-[28px] border border-zinc-100 overflow-hidden flex flex-col min-h-[580px]">
+                    <div id="admin-chat-header" class="px-6 py-5 border-b border-zinc-100 bg-[#fafaf9] text-zinc-500">Chọn một hội thoại để xem nội dung và trả lời khách.</div>
+                    <div id="admin-chat-messages" class="flex-1 overflow-y-auto px-6 py-5 bg-white">
+                        <div class="text-zinc-500">Chưa có hội thoại nào được chọn.</div>
+                    </div>
+                    <form id="admin-chat-form" class="border-t border-zinc-100 px-5 py-4 bg-white flex items-center gap-3">
+                        <input id="admin-chat-input" type="text" placeholder="Nhập phản hồi của admin..." class="flex-1 border border-zinc-200 rounded-full px-5 py-3 outline-none focus:border-orange-500">
+                        <button type="submit" class="px-5 py-3 rounded-full bg-black text-white font-bold hover:bg-orange-500 transition">Gửi</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+    const user = JSON.parse(localStorage.getItem('user'));
+    let adminProducts = [];
+    let adminOrders = [];
+    let adminLoginLogs = [];
+    let adminConversations = [];
+    let selectedConversationId = null;
+    let selectedOrderId = null;
+    let adminChatStream = null;
+
+    if (!user || user.role !== 'admin') {
+        alert('Bạn không có quyền truy cập trang quản trị.');
+        window.location.href = 'login.html';
+    } else {
+        document.getElementById('admin-name').textContent = user.name || 'Admin';
+        document.getElementById('admin-role').textContent = user.role;
+    }
+
+    function logout() {
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('vi-VN').format(Number(value || 0)) + 'đ';
+    }
+
+    function normalizeOrderStatus(status) {
+        const value = String(status || '').trim();
+        if (!value) return '';
+        if (value === 'Chá» xÃ¡c nháº­n') return 'Chờ xác nhận';
+        if (value === 'Chá» xÃ¡c nháº­n thanh toÃ¡n') return 'Chờ thanh toán';
+        return value;
+    }
+
+    function normalizePaymentStatus(status) {
+        const value = String(status || '').trim();
+        if (!value) return '';
+        if (value === 'ChÆ°a thanh toÃ¡n') return 'Chưa thanh toán';
+        if (value === 'Chá» xÃ¡c nháº­n chuyá»ƒn khoáº£n') return 'Chờ xác nhận chuyển khoản';
+        if (value === 'ÄÃ£ thanh toÃ¡n') return 'Đã thanh toán';
+        return value;
+    }
+
+    function formatDateTime(value, localValue) {
+        if (value) {
+            const date = new Date(value);
+            if (!Number.isNaN(date.getTime())) {
+                return date.toLocaleString('vi-VN');
+            }
+        }
+        if (localValue) {
+            return String(localValue).replace('T', ' ');
+        }
+        return value || '-';
+    }
+
+    function normalizeText(text) {
+        return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function escapeHtml(text) {
+        return String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function categoryLabel(categoryId) {
+        const map = { 0: 'Trang chủ', 1: 'Chuột', 2: 'Bàn phím', 3: 'Tai nghe', 4: 'Phụ kiện khác' };
+        return map[Number(categoryId)] || `Danh mục ${categoryId}`;
+    }
+
+    function clearValue(id) {
+        const element = document.getElementById(id);
+        if (element) element.value = '';
+    }
+
+    function resetNewProductForm() {
+        ['new-product-name', 'new-product-price', 'new-product-stock', 'new-product-category', 'new-product-image'].forEach(clearValue);
+    }
+
+    function resetLoginAuditSection() {
+        clearValue('admin-login-audit-search');
+        renderLoginAuditTable();
+    }
+
+    function resetProductsSection() {
+        clearValue('admin-product-search');
+        renderProductsTable();
+    }
+
+    function resetOrderDetailSection() {
+        selectedOrderId = null;
+        document.getElementById('order-detail-empty').classList.remove('hidden');
+        document.getElementById('order-detail-box').classList.add('hidden');
+        document.getElementById('order-detail-meta').innerHTML = '';
+        document.getElementById('order-detail-note').classList.add('hidden');
+        document.getElementById('order-detail-note').innerHTML = '';
+        document.getElementById('order-detail-table').innerHTML = '';
+    }
+
+    function resetOrdersSection() {
+        clearValue('admin-order-search');
+        renderOrdersTable();
+        resetOrderDetailSection();
+    }
+
+    function resetChatSection() {
+        clearValue('admin-chat-search');
+        clearValue('admin-chat-input');
+        selectedConversationId = null;
+        renderChatConversations();
+        document.getElementById('admin-chat-header').innerHTML = 'Chọn một hội thoại để xem nội dung và trả lời khách.';
+        document.getElementById('admin-chat-messages').innerHTML = '<div class="text-zinc-500">Chưa có hội thoại nào được chọn.</div>';
+    }
+    async function loadLoginAudit() {
+        const res = await fetch('/api/admin/login-audit');
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Không thể tải lịch sử đăng nhập.');
+        adminLoginLogs = data.logs || [];
+        renderLoginAuditTable();
+    }
+
+    function renderLoginAuditTable() {
+        const keyword = normalizeText(document.getElementById('admin-login-audit-search')?.value || '');
+        const rows = keyword ? adminLoginLogs.filter(item => normalizeText(`${item.Email || ''} ${item.FullName || ''} ${item.RoleName || ''} ${item.AttemptType || ''} ${item.FailureReason || ''}`).includes(keyword)) : adminLoginLogs;
+        const table = document.getElementById('login-audit-table');
+        if (!rows.length) {
+            table.innerHTML = '<tr class="border-t border-zinc-100"><td colspan="9" class="py-6 text-center text-zinc-500">Chưa có dữ liệu đăng nhập.</td></tr>';
+            return;
+        }
+        table.innerHTML = rows.map(item => `
+            <tr class="border-t border-zinc-100">
+                <td class="py-4">${formatDateTime(item.CreatedAt, item.CreatedAtLocal)}</td>
+                <td class="py-4 font-bold">${item.Email || '-'}</td>
+                <td class="py-4">${item.FullName || '-'}</td>
+                <td class="py-4">${item.RoleName || '-'}</td>
+                <td class="py-4">${item.AttemptType || '-'}</td>
+                <td class="py-4"><span class="px-3 py-1 rounded-full text-xs font-bold ${item.Success ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${item.Success ? 'Thành công' : 'Thất bại'}</span></td>
+                <td class="py-4 max-w-[280px] whitespace-normal">${item.FailureReason || '-'}</td>
+                <td class="py-4">${item.IpAddress || '-'}</td>
+                <td class="py-4"><button onclick="deleteLoginAuditLog(${item.LogID})" class="px-4 py-2 rounded-full bg-red-500 text-white font-bold hover:bg-red-600 transition">Xóa</button></td>
+            </tr>
+        `).join('');
+    }
+
+    async function loadSummary() {
+        const res = await fetch('/api/admin/summary');
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Không thể tải thống kê.');
+        document.getElementById('total-users').textContent = data.summary.totalUsers;
+        document.getElementById('total-orders').textContent = data.summary.totalOrders;
+        document.getElementById('total-products').textContent = data.summary.totalProducts;
+        document.getElementById('total-revenue').textContent = formatCurrency(data.summary.totalRevenue);
+    }
+
+    async function loadUsers() {
+        const res = await fetch('/api/admin/users');
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Không thể tải danh sách người dùng.');
+        document.getElementById('users-table').innerHTML = (data.users || []).map(item => `
+            <tr class="border-t border-zinc-100">
+                <td class="py-4 font-bold">${item.FullName || ''}</td>
+                <td class="py-4">${item.Email || ''}</td>
+                <td class="py-4"><select id="role-${item.UserID}" class="border border-zinc-200 rounded-full px-3 py-2 outline-none"><option value="1" ${item.RoleName === 'Admin' ? 'selected' : ''}>Admin</option><option value="2" ${item.RoleName === 'Customer' ? 'selected' : ''}>Customer</option></select></td>
+                <td class="py-4"><select id="status-user-${item.UserID}" class="border border-zinc-200 rounded-full px-3 py-2 outline-none"><option value="true" ${item.Status === true || item.Status === 1 ? 'selected' : ''}>Hoạt động</option><option value="false" ${item.Status === false || item.Status === 0 ? 'selected' : ''}>Khóa</option></select></td>
+                <td class="py-4"><button onclick="updateUser(${item.UserID})" class="px-4 py-2 rounded-full bg-black text-white font-bold hover:bg-orange-500 transition">Lưu</button></td>
+            </tr>
+        `).join('');
+    }
+
+    async function updateUser(userId) {
+        const roleId = Number(document.getElementById(`role-${userId}`).value);
+        const status = document.getElementById(`status-user-${userId}`).value === 'true';
+        const res = await fetch(`/api/admin/users/${userId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roleId, status }) });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể cập nhật người dùng.');
+            return;
+        }
+        alert('Cập nhật tài khoản thành công.');
+        await loadUsers();
+    }
+
+    async function deleteLoginAuditLogs() {
+        if (!confirm('Bạn có chắc muốn xóa toàn bộ lịch sử đăng nhập?')) return;
+        const res = await fetch('/api/admin/login-audit', { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể xóa lịch sử đăng nhập.');
+            return;
+        }
+        alert('Đã xóa lịch sử đăng nhập.');
+        adminLoginLogs = [];
+        renderLoginAuditTable();
+    }
+
+    async function deleteLoginAuditLog(logId) {
+        if (!confirm('Bạn có chắc muốn xóa mục đăng nhập này?')) return;
+        const res = await fetch(`/api/admin/login-audit/${logId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể xóa mục đăng nhập.');
+            return;
+        }
+        alert('Đã xóa mục đăng nhập.');
+        adminLoginLogs = adminLoginLogs.filter(item => Number(item.LogID) !== Number(logId));
+        renderLoginAuditTable();
+    }
+
+    async function deleteAllProducts() {
+        if (!confirm('Bạn có chắc muốn xóa toàn bộ danh sách sản phẩm?')) return;
+        const res = await fetch('/api/admin/products', { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể xóa toàn bộ sản phẩm.');
+            return;
+        }
+        alert('Đã xóa toàn bộ sản phẩm.');
+        await Promise.all([loadProducts(), loadSummary()]);
+    }
+
+    async function deleteAllOrders() {
+        if (!confirm('Bạn có chắc muốn xóa toàn bộ lịch sử mua hàng?')) return;
+        const res = await fetch('/api/admin/orders', { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể xóa lịch sử mua hàng.');
+            return;
+        }
+        alert('Đã xóa toàn bộ lịch sử mua hàng.');
+        adminOrders = [];
+        renderOrdersTable();
+        resetOrderDetailSection();
+        await loadSummary();
+    }
+
+    async function deleteAllChatConversations() {
+        if (!confirm('Bạn có chắc muốn xóa toàn bộ hội thoại khách hàng?')) return;
+        const res = await fetch('/api/admin/chat/conversations', { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể xóa hội thoại khách hàng.');
+            return;
+        }
+        alert('Đã xóa toàn bộ hội thoại khách hàng.');
+        adminConversations = [];
+        resetChatSection();
+    }
+    async function createProduct() {
+        const productName = document.getElementById('new-product-name').value.trim();
+        const price = document.getElementById('new-product-price').value.trim();
+        const stock = document.getElementById('new-product-stock').value.trim();
+        const categoryId = document.getElementById('new-product-category').value.trim();
+        const imageUrl = document.getElementById('new-product-image').value.trim();
+        if (!productName || !price || !stock || !categoryId) {
+            alert('Vui lòng nhập đủ tên sản phẩm, giá, số lượng tồn và danh mục.');
+            return;
+        }
+        const res = await fetch('/api/admin/products', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productName, price, stock, categoryId, imageUrl }) });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể thêm sản phẩm.');
+            return;
+        }
+        resetNewProductForm();
+        alert('Thêm sản phẩm thành công.');
+        await Promise.all([loadProducts(), loadSummary()]);
+    }
+
+    async function loadProducts() {
+        const res = await fetch('/api/admin/products');
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Không thể tải sản phẩm.');
+        adminProducts = data.products || [];
+        renderProductsTable();
+    }
+
+    function renderProductsTable() {
+        const keyword = normalizeText(document.getElementById('admin-product-search')?.value || '');
+        const rows = keyword ? adminProducts.filter(item => normalizeText(`${item.ProductID} ${item.ProductName} ${categoryLabel(item.CategoryID)}`).includes(keyword)) : adminProducts;
+        const table = document.getElementById('products-table');
+        if (!rows.length) {
+            table.innerHTML = '<tr class="border-t border-zinc-100"><td colspan="8" class="py-6 text-center text-zinc-500">Không tìm thấy sản phẩm phù hợp.</td></tr>';
+            return;
+        }
+        table.innerHTML = rows.map(item => `
+            <tr class="border-t border-zinc-100">
+                <td class="py-4 font-bold">#${item.ProductID}</td>
+                <td class="py-4"><input id="product-name-${item.ProductID}" value="${escapeHtml(item.ProductName || '')}" class="w-full min-w-[180px] border border-zinc-200 rounded-2xl px-3 py-2 outline-none focus:border-orange-500"></td>
+                <td class="py-4"><input id="product-price-${item.ProductID}" type="number" value="${item.Price ?? 0}" class="w-[130px] border border-zinc-200 rounded-2xl px-3 py-2 outline-none focus:border-orange-500"></td>
+                <td class="py-4"><input id="product-stock-${item.ProductID}" type="number" value="${item.Stock ?? 0}" class="w-[110px] border border-zinc-200 rounded-2xl px-3 py-2 outline-none focus:border-orange-500"></td>
+                <td class="py-4"><select id="product-category-${item.ProductID}" class="w-[150px] border border-zinc-200 rounded-2xl px-3 py-2 outline-none focus:border-orange-500"><option value="0" ${Number(item.CategoryID) === 0 ? 'selected' : ''}>Trang chủ</option><option value="1" ${Number(item.CategoryID) === 1 ? 'selected' : ''}>Chuột</option><option value="2" ${Number(item.CategoryID) === 2 ? 'selected' : ''}>Bàn phím</option><option value="3" ${Number(item.CategoryID) === 3 ? 'selected' : ''}>Tai nghe</option><option value="4" ${Number(item.CategoryID) === 4 ? 'selected' : ''}>Phụ kiện khác</option></select></td>
+                <td class="py-4"><input id="product-image-${item.ProductID}" value="${escapeHtml(item.ImageUrl || '')}" class="w-full min-w-[180px] border border-zinc-200 rounded-2xl px-3 py-2 outline-none focus:border-orange-500"></td>
+                <td class="py-4"><button onclick="updateProduct(${item.ProductID})" class="px-4 py-2 rounded-full bg-black text-white font-bold hover:bg-orange-500 transition">Lưu</button></td>
+                <td class="py-4"><button onclick="deleteProduct(${item.ProductID})" class="px-4 py-2 rounded-full bg-red-500 text-white font-bold hover:bg-red-600 transition">Xóa</button></td>
+            </tr>
+        `).join('');
+    }
+
+    async function updateProduct(productId) {
+        const productName = document.getElementById(`product-name-${productId}`).value.trim();
+        const price = document.getElementById(`product-price-${productId}`).value.trim();
+        const stock = document.getElementById(`product-stock-${productId}`).value.trim();
+        const categoryId = document.getElementById(`product-category-${productId}`).value.trim();
+        const imageUrl = document.getElementById(`product-image-${productId}`).value.trim();
+        const res = await fetch(`/api/admin/products/${productId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productName, price, stock, categoryId, imageUrl }) });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể cập nhật sản phẩm.');
+            return;
+        }
+        alert('Cập nhật sản phẩm thành công.');
+        await Promise.all([loadProducts(), loadSummary()]);
+    }
+
+    async function deleteProduct(productId) {
+        if (!confirm('Bạn có chắc muốn xóa sản phẩm này?')) return;
+        const res = await fetch(`/api/admin/products/${productId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể xóa sản phẩm.');
+            return;
+        }
+        alert('Xóa sản phẩm thành công.');
+        await Promise.all([loadProducts(), loadSummary()]);
+    }
+    async function loadOrders() {
+        const res = await fetch('/api/admin/orders');
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Không thể tải đơn hàng.');
+        adminOrders = data.orders || [];
+        renderOrdersTable();
+    }
+
+    function renderOrdersTable() {
+        const keyword = normalizeText(document.getElementById('admin-order-search')?.value || '');
+        const rows = keyword ? adminOrders.filter(item => normalizeText(`${item.OrderID} ${item.CustomerName || ''} ${item.CustomerEmail || ''} ${item.PaymentCode || ''}`).includes(keyword)) : adminOrders;
+        const orderStatuses = ['Chờ xác nhận', 'Chờ thanh toán', 'Đang xử lý', 'Đang giao', 'Hoàn thành', 'Đã hủy'];
+        const paymentStatuses = ['Chưa thanh toán', 'Chờ xác nhận chuyển khoản', 'Đã chuyển khoản', 'Đã thanh toán', 'Thất bại', 'Hoàn tiền'];
+        const table = document.getElementById('orders-table');
+        if (!rows.length) {
+            table.innerHTML = '<tr class="border-t border-zinc-100"><td colspan="11" class="py-6 text-center text-zinc-500">Chưa có đơn hàng phù hợp.</td></tr>';
+            return;
+        }
+        table.innerHTML = rows.map(item => `
+            <tr class="border-t border-zinc-100">
+                <td class="py-4 font-bold">#${item.OrderID}</td>
+                <td class="py-4"><div class="font-bold">${item.CustomerName || 'Khách hàng'}</div><div class="text-xs text-zinc-500 mt-1">${item.CustomerEmail || ''}</div></td>
+                <td class="py-4">${formatCurrency(item.TotalAmount)}</td>
+                <td class="py-4">${item.PaymentMethod === 'BANK' ? 'Chuyển khoản' : 'COD'}</td>
+                <td class="py-4">${normalizePaymentStatus(item.PaymentStatus) || '-'}</td>
+                <td class="py-4"><span class="font-bold">${item.PaymentCode || '-'}</span></td>
+                <td class="py-4 max-w-[260px] whitespace-normal">${item.ShippingAddress || ''}</td>
+                <td class="py-4">${normalizeOrderStatus(item.Status) || ''}</td>
+                <td class="py-4"><div class="space-y-3 min-w-[220px]"><select id="order-status-${item.OrderID}" class="w-full border border-zinc-200 rounded-full px-3 py-2 outline-none">${orderStatuses.map(status => `<option value="${status}" ${normalizeOrderStatus(item.Status) === status ? 'selected' : ''}>${status}</option>`).join('')}</select><select id="payment-status-${item.OrderID}" class="w-full border border-zinc-200 rounded-full px-3 py-2 outline-none">${paymentStatuses.map(status => `<option value="${status}" ${normalizePaymentStatus(item.PaymentStatus) === status ? 'selected' : ''}>${status}</option>`).join('')}</select><button onclick="updateOrderStatus(${item.OrderID})" class="px-4 py-2 rounded-full bg-black text-white font-bold hover:bg-orange-500 transition">Lưu</button></div></td>
+                <td class="py-4"><button onclick="loadOrderDetail(${item.OrderID})" class="px-4 py-2 rounded-full border border-zinc-200 font-bold hover:border-orange-500 hover:text-orange-500 transition">Xem</button></td>
+                <td class="py-4"><button onclick="deleteOrder(${item.OrderID})" class="px-4 py-2 rounded-full bg-red-500 text-white font-bold hover:bg-red-600 transition">Xóa</button></td>
+            </tr>
+        `).join('');
+    }
+
+    async function updateOrderStatus(orderId) {
+        const status = document.getElementById(`order-status-${orderId}`).value;
+        const paymentStatus = document.getElementById(`payment-status-${orderId}`).value;
+        const res = await fetch(`/api/admin/orders/${orderId}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status, paymentStatus }) });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể cập nhật đơn hàng.');
+            return;
+        }
+        alert('Cập nhật đơn hàng thành công.');
+        await Promise.all([loadOrders(), loadSummary()]);
+        await loadOrderDetail(orderId);
+    }
+
+    async function loadOrderDetail(orderId) {
+        selectedOrderId = Number(orderId);
+        const currentOrder = adminOrders.find(item => Number(item.OrderID) === Number(orderId));
+        const res = await fetch(`/api/admin/orders/${orderId}/details`);
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể tải chi tiết đơn hàng.');
+            return;
+        }
+        const detailItems = data.items || data.details || [];
+        document.getElementById('order-detail-empty').classList.add('hidden');
+        document.getElementById('order-detail-box').classList.remove('hidden');
+        document.getElementById('order-detail-meta').innerHTML = `
+            <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4"><p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Mã đơn</p><p class="font-black text-lg">#${currentOrder?.OrderID || orderId}</p></div>
+            <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4"><p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Khách hàng</p><p class="font-bold">${currentOrder?.CustomerName || 'Khách hàng'}</p></div>
+            <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4"><p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Thanh toán</p><p class="font-bold">${normalizePaymentStatus(currentOrder?.PaymentStatus) || '-'}</p></div>
+            <div class="rounded-[24px] bg-[#f7f7f5] px-5 py-4"><p class="text-[10px] font-black uppercase tracking-[0.24em] text-zinc-400 mb-2">Tổng tiền</p><p class="font-black text-lg">${formatCurrency(currentOrder?.TotalAmount || 0)}</p></div>
+        `;
+        const noteBox = document.getElementById('order-detail-note');
+        if (currentOrder?.CustomerNote) {
+            noteBox.classList.remove('hidden');
+            noteBox.innerHTML = `<span class="font-bold">Ghi chú khách hàng:</span> ${escapeHtml(currentOrder.CustomerNote)}`;
+        } else {
+            noteBox.classList.add('hidden');
+            noteBox.innerHTML = '';
+        }
+        document.getElementById('order-detail-table').innerHTML = detailItems.length ? detailItems.map(item => {
+            const unitPrice = item.UnitPrice ?? item.Price ?? 0;
+            const lineTotal = item.LineTotal ?? (Number(unitPrice) * Number(item.Quantity || 0));
+            return `
+                <tr class="border-t border-zinc-100">
+                    <td class="py-4"><div class="flex items-center gap-4"><div class="w-14 h-14 rounded-2xl bg-[#f7f7f5] border border-zinc-100 p-2 flex items-center justify-center"><img src="${item.ImageUrl || ''}" alt="${escapeHtml(item.ProductName || '')}" class="w-full h-full object-contain"></div><div><div class="font-bold">${item.ProductName || 'Sản phẩm'}</div><div class="text-xs text-zinc-500">Mã SP #${item.ProductID}</div></div></div></td>
+                    <td class="py-4">${formatCurrency(unitPrice)}</td>
+                    <td class="py-4">${item.Quantity}</td>
+                    <td class="py-4 font-bold">${formatCurrency(lineTotal)}</td>
+                </tr>
+            `;
+        }).join('') : '<tr class="border-t border-zinc-100"><td colspan="4" class="py-6 text-center text-zinc-500">Đơn hàng chưa có chi tiết sản phẩm.</td></tr>';
+    }
+
+    async function deleteOrder(orderId) {
+        if (!confirm('Bạn có chắc muốn xóa đơn hàng này?')) return;
+        const res = await fetch(`/api/admin/orders/${orderId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể xóa đơn hàng.');
+            return;
+        }
+        alert('Đã xóa đơn hàng.');
+        adminOrders = adminOrders.filter(item => Number(item.OrderID) !== Number(orderId));
+        renderOrdersTable();
+        if (Number(selectedOrderId) === Number(orderId)) {
+            resetOrderDetailSection();
+        }
+        await loadSummary();
+    }
+
+    async function deleteSelectedOrder() {
+        if (!selectedOrderId) {
+            alert('Bạn hãy chọn một đơn hàng trước.');
+            return;
+        }
+        await deleteOrder(selectedOrderId);
+    }
+
+    async function loadChatConversations() {
+        const res = await fetch('/api/admin/chat/conversations');
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Không thể tải hội thoại khách hàng.');
+        adminConversations = data.conversations || [];
+        renderChatConversations();
+        if (!selectedConversationId && adminConversations.length) await selectConversation(adminConversations[0].ConversationID);
+    }
+
+    function renderChatConversations() {
+        const keyword = normalizeText(document.getElementById('admin-chat-search')?.value || '');
+        const rows = keyword ? adminConversations.filter(item => normalizeText(`${item.FullName || ''} ${item.Email || ''} ${item.LastUserMessage || ''} ${item.LastBotMessage || ''}`).includes(keyword)) : adminConversations;
+        const container = document.getElementById('admin-chat-list');
+        if (!rows.length) {
+            container.innerHTML = '<div class="p-5 text-zinc-500">Chưa có hội thoại phù hợp.</div>';
+            return;
+        }
+        container.innerHTML = rows.map(item => `
+            <div class="flex items-stretch border-b border-zinc-100">
+                <button onclick="selectConversation(${item.ConversationID})" class="flex-1 text-left px-5 py-4 transition ${Number(selectedConversationId) === Number(item.ConversationID) ? 'bg-orange-50' : 'bg-transparent hover:bg-zinc-50'}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div><div class="font-black">${escapeHtml(item.FullName || item.Email || ('Khách #' + item.ConversationID))}</div><div class="text-xs text-zinc-500 mt-1 break-all">${escapeHtml(item.Email || item.ChatKey || '')}</div><div class="text-sm text-zinc-600 mt-2">${escapeHtml(item.LastUserMessage || item.LastBotMessage || 'Chưa có nội dung')}</div></div>
+                        <span class="text-[10px] uppercase font-black text-zinc-400 whitespace-nowrap">${escapeHtml(item.LastIntent || 'chat')}</span>
+                    </div>
+                </button>
+                <div class="px-3 py-4 flex items-start bg-white">
+                    <button onclick="deleteConversation(${item.ConversationID})" class="px-3 py-2 rounded-full bg-red-500 text-white text-xs font-bold hover:bg-red-600 transition">Xóa</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function selectConversation(conversationId) {
+        selectedConversationId = Number(conversationId);
+        renderChatConversations();
+        const current = adminConversations.find(item => Number(item.ConversationID) === Number(conversationId));
+        document.getElementById('admin-chat-header').innerHTML = `
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <div class="font-black text-lg">${escapeHtml(current?.FullName || current?.Email || ('Khách #' + conversationId))}</div>
+                    <div class="text-sm text-zinc-500 mt-1 break-all">${escapeHtml(current?.Email || current?.ChatKey || '')}</div>
+                </div>
+                <button type="button" onclick="deleteConversation(${conversationId})" class="px-4 py-2 rounded-full bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition">Xóa hội thoại</button>
+            </div>
+        `;
+        const res = await fetch(`/api/admin/chat/conversations/${conversationId}/messages`);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Không thể tải nội dung hội thoại.');
+        renderConversationMessages(data.messages || []);
+    }
+
+    async function deleteConversation(conversationId) {
+        if (!confirm('Bạn có chắc muốn xóa hội thoại này?')) return;
+        const res = await fetch(`/api/admin/chat/conversations/${conversationId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể xóa hội thoại.');
+            return;
+        }
+        alert('Đã xóa hội thoại.');
+        adminConversations = adminConversations.filter(item => Number(item.ConversationID) !== Number(conversationId));
+        if (Number(selectedConversationId) === Number(conversationId)) {
+            selectedConversationId = null;
+            if (adminConversations.length) {
+                renderChatConversations();
+                await selectConversation(adminConversations[0].ConversationID);
+            } else {
+                resetChatSection();
+            }
+            return;
+        }
+        renderChatConversations();
+    }
+
+    function renderConversationMessages(messages) {
+        const box = document.getElementById('admin-chat-messages');
+        if (!messages.length) {
+            box.innerHTML = '<div class="text-zinc-500">Hội thoại này chưa có tin nhắn.</div>';
+            return;
+        }
+        box.innerHTML = messages.map(item => `
+            <div class="flex ${item.SenderType === 'user' ? 'justify-start' : 'justify-end'} mb-3"><div class="max-w-[80%] rounded-[20px] px-4 py-3 text-sm leading-6 shadow-sm ${item.SenderType === 'user' ? 'bg-zinc-100 text-zinc-900' : 'bg-black text-white'}"><div class="text-[10px] uppercase font-black opacity-70 mb-1">${escapeHtml(item.SenderType)}</div><div>${escapeHtml(item.MessageText || '')}</div></div></div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendAdminChatReply(event) {
+        event.preventDefault();
+        if (!selectedConversationId) {
+            alert('Bạn hãy chọn một hội thoại trước.');
+            return;
+        }
+        const input = document.getElementById('admin-chat-input');
+        const message = input.value.trim();
+        if (!message) return;
+        const res = await fetch(`/api/admin/chat/conversations/${selectedConversationId}/message`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message || 'Không thể gửi phản hồi thời gian thực.');
+            return;
+        }
+        input.value = '';
+        await Promise.all([loadChatConversations(), selectConversation(selectedConversationId)]);
+    }
+
+    function initAdminChatRealtime() {
+        if (adminChatStream) return;
+        adminChatStream = new EventSource('/api/admin/chat/stream');
+        adminChatStream.addEventListener('conversation_update', async (event) => {
+            try {
+                const payload = JSON.parse(event.data);
+                await loadChatConversations();
+                if (selectedConversationId && Number(payload.conversationId) === Number(selectedConversationId)) await selectConversation(selectedConversationId);
+            } catch (error) {
+                console.error('Realtime admin chat error:', error);
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            document.getElementById('admin-login-audit-search').addEventListener('input', renderLoginAuditTable);
+            document.getElementById('admin-product-search').addEventListener('input', renderProductsTable);
+            document.getElementById('admin-order-search').addEventListener('input', renderOrdersTable);
+            document.getElementById('admin-chat-search').addEventListener('input', renderChatConversations);
+            document.getElementById('admin-chat-form').addEventListener('submit', sendAdminChatReply);
+            initAdminChatRealtime();
+            await Promise.all([loadSummary(), loadUsers(), loadLoginAudit(), loadProducts(), loadOrders(), loadChatConversations()]);
+        } catch (error) {
+            console.error(error);
+            alert(error.message || 'Không thể tải dữ liệu admin.');
+        }
+    });
+    </script>
+</body>
+</html>
+
+
+

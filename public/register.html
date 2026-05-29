@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản | GEAR ZONE Security</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="glass w-full max-w-md rounded-[40px] p-10 shadow-2xl text-white">
+        <div class="text-center mb-8">
+            <div class="text-2xl font-black italic tracking-tighter mb-2">GEAR ZONE</div>
+            <p class="text-zinc-400 text-[10px] font-bold uppercase tracking-[0.2em]">Khởi tạo danh tính bảo mật</p>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="text-[10px] font-bold uppercase ml-2 text-zinc-500">Họ và tên</label>
+                <input type="text" id="regFullName" placeholder="Nhập tên của bạn" class="w-full bg-slate-900/50 border border-slate-700 p-4 rounded-2xl outline-none focus:border-orange-500 transition">
+            </div>
+            <div>
+                <label class="text-[10px] font-bold uppercase ml-2 text-zinc-500">Email xác thực</label>
+                <input type="email" id="regEmail" placeholder="email@gmail.com" class="w-full bg-slate-900/50 border border-slate-700 p-4 rounded-2xl outline-none focus:border-orange-500 transition">
+            </div>
+            <div>
+                <label class="text-[10px] font-bold uppercase ml-2 text-zinc-500">Mật khẩu</label>
+                <input type="password" id="regPass" oninput="checkStrength()" placeholder="••••••••" class="w-full bg-slate-900/50 border border-slate-700 p-4 rounded-2xl outline-none focus:border-orange-500 transition">
+                <div class="h-1 w-full bg-slate-700 rounded-full mt-3 overflow-hidden">
+                    <div id="strengthBar" class="h-full w-0 transition-all duration-500"></div>
+                </div>
+                <p id="strengthText" class="text-[9px] font-bold uppercase mt-1 text-right text-zinc-500">Mật khẩu quá yếu</p>
+            </div>
+        </div>
+
+        <button onclick="handleRegister()" class="w-full bg-orange-500 text-white py-4 rounded-full font-black uppercase text-sm mt-8 shadow-xl shadow-orange-500/20 hover:scale-[1.02] transition">Tạo tài khoản ngay</button>
+
+        <p class="text-center mt-6 text-xs text-zinc-400 font-bold">ĐÃ CÓ TÀI KHOẢN? <a href="/login.html" class="text-white underline">ĐĂNG NHẬP</a></p>
+    </div>
+
+    <script>
+    function checkStrength() {
+        const pass = document.getElementById('regPass').value;
+        const bar = document.getElementById('strengthBar');
+        const text = document.getElementById('strengthText');
+        let strength = 0;
+
+        if (pass.length > 7) strength += 30;
+        if (/[A-Z]/.test(pass)) strength += 35;
+        if (/[0-9]/.test(pass)) strength += 35;
+
+        bar.style.width = strength + '%';
+
+        if (strength < 40) {
+            bar.className = 'h-full bg-red-500';
+            text.innerText = 'Yếu';
+        } else if (strength < 80) {
+            bar.className = 'h-full bg-yellow-500';
+            text.innerText = 'Trung bình';
+        } else {
+            bar.className = 'h-full bg-green-500';
+            text.innerText = 'Mạnh (An toàn)';
+        }
+    }
+
+    async function handleRegister() {
+        const fullName = document.getElementById('regFullName').value;
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPass').value;
+
+        if (!fullName || !email || !password) {
+            return alert('Vui lòng điền đủ thông tin!');
+        }
+
+        try {
+            const response = await fetch('/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fullName, email, password })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                alert('Chúc mừng! Đăng ký tài khoản thành công.');
+                window.location.href = '/login.html';
+            } else {
+                alert('Lỗi: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Lỗi kết nối:', error);
+            alert('Không thể kết nối đến máy chủ. Hãy chắc chắn bạn đã chạy node server.js');
+        }
+    }
+    </script>
+</body>
+</html>

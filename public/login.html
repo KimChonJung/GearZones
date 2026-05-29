@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập | GEAR ZONE Authentication</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; }
+        .bg-gradient { background: radial-gradient(circle at top right, #1e293b, #0f172a); }
+    </style>
+</head>
+<body class="bg-gradient flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-md bg-white rounded-[45px] p-12 shadow-[0_20px_50px_rgba(0,0,0,0.3)]">
+        <div class="mb-10">
+            <h2 class="text-4xl font-black italic tracking-tighter uppercase mb-2">Login</h2>
+            <p class="text-zinc-400 text-[10px] font-black uppercase tracking-widest">Hệ thống xác thực Zero Trust</p>
+        </div>
+
+        <div class="space-y-5">
+            <input type="email" id="email" placeholder="Email" class="w-full bg-zinc-100 border-none p-5 rounded-2xl outline-none focus:ring-2 ring-orange-500/20 transition">
+            <input type="password" id="password" placeholder="Mật khẩu" class="w-full bg-zinc-100 border-none p-5 rounded-2xl outline-none focus:ring-2 ring-orange-500/20 transition">
+        </div>
+
+        <div class="flex justify-between items-center mt-6 px-2">
+            <label class="flex items-center text-[10px] font-bold text-zinc-400 uppercase cursor-pointer">
+                <input type="checkbox" class="mr-2 accent-black"> Ghi nhớ tôi
+            </label>
+            <button type="button" onclick="handleForgotPassword()" class="text-[10px] font-bold text-zinc-400 uppercase hover:text-black bg-transparent border-none p-0">
+                Quên mật khẩu?
+            </button>
+        </div>
+
+        <button onclick="handleLogin()" class="w-full bg-black text-white py-5 rounded-full font-black uppercase text-sm mt-10 shadow-2xl hover:bg-orange-500 transition-all duration-300">Tiếp tục →</button>
+
+        <p class="text-center mt-8 text-[11px] font-bold text-zinc-400 uppercase tracking-widest">
+            Mới đến Gear Zone? <a href="/register.html" class="text-black underline">Tạo tài khoản</a>
+        </p>
+    </div>
+
+    <script>
+    async function handleForgotPassword() {
+        const emailInput = document.getElementById('email').value.trim();
+        const email = emailInput || prompt('Nhập email tài khoản để nhận mã đặt lại mật khẩu:');
+
+        if (!email) {
+            return;
+        }
+
+        try {
+            const requestRes = await fetch('/forgot-password-request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+
+            const requestData = await requestRes.json();
+
+            if (!requestData.success) {
+                return alert(requestData.message || 'Không thể gửi mã OTP đặt lại mật khẩu.');
+            }
+
+            const otpPromptMessage = requestData.otpDelivery === 'dev' && requestData.devOtp
+                ? 'Mã OTP đặt lại mật khẩu chưa gửi email thật vì server đang ở chế độ dev.\nOTP của bạn là: ' + requestData.devOtp + '\nNhập mã OTP để tiếp tục:'
+                : 'Mã OTP đặt lại mật khẩu đã được gửi về Gmail của bạn.\nNhập mã OTP để tiếp tục:';
+
+            const otp = prompt(otpPromptMessage);
+            if (!otp) {
+                return;
+            }
+
+            const newPassword = prompt('Nhập mật khẩu mới:');
+            if (!newPassword) {
+                return;
+            }
+
+            const resetRes = await fetch('/forgot-password-reset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, otp, newPassword })
+            });
+
+            const resetData = await resetRes.json();
+
+            if (resetData.success) {
+                alert('Đặt lại mật khẩu thành công! Bạn có thể đăng nhập lại ngay bây giờ.');
+                document.getElementById('email').value = email;
+                document.getElementById('password').value = '';
+            } else {
+                alert(resetData.message || 'Đặt lại mật khẩu thất bại.');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Lỗi kết nối hệ thống! Hãy kiểm tra terminal của server.');
+        }
+    }
+
+    async function handleLogin() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const btn = document.querySelector('button[onclick="handleLogin()"]');
+
+        if (!email || !password) {
+            return alert('Vui lòng nhập đầy đủ thông tin!');
+        }
+
+        btn.innerText = 'Đang xác thực...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch('/login-monitored', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+
+            if (data.require2FA) {
+                const otpPromptMessage = data.otpDelivery === 'dev' && data.devOtp
+                    ? 'HỆ THỐNG BẢO MẬT:\nEmail OTP chưa được cấu hình trên server.\nOTP dev của bạn là: ' + data.devOtp + '\nVui lòng nhập mã 6 số để tiếp tục:'
+                    : 'HỆ THỐNG BẢO MẬT:\nMã OTP đã được gửi về Gmail của bạn.\nVui lòng nhập mã 6 số để tiếp tục:';
+
+                const otp = prompt(otpPromptMessage);
+
+                if (otp) {
+                    const verifyRes = await fetch('/verify-2fa-monitored', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: data.email, otp })
+                    });
+
+                    const verifyData = await verifyRes.json();
+
+                    if (verifyData.success) {
+                        localStorage.setItem('user', JSON.stringify(verifyData.user));
+                        window.location.href = 'index.html';
+                    } else {
+                        alert(verifyData.message || 'Mã OTP không chính xác!');
+                    }
+                }
+            } else if (data.success) {
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = 'index.html';
+            } else {
+                alert(data.message || 'Email hoặc mật khẩu không đúng!');
+            }
+        } catch (e) {
+            console.error(e);
+            alert('Lỗi kết nối hệ thống! Hãy kiểm tra terminal của server.');
+        } finally {
+            btn.innerText = 'Tiếp tục →';
+            btn.disabled = false;
+        }
+    }
+    </script>
+</body>
+</html>
